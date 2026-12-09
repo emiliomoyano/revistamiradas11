@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miradas en foco · N.° 11 · 70 años</title>
+<meta name="description" content="Revista institucional del Instituto Católico Superior. Edición especial por los 70 años (1956-2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Revista hojeable — Miradas en foco N.° 11
+   Colores de la revista: azul petróleo, dorado y papel. */
+:root{
+  --fondo:#0E3442; --fondo2:#15475A; --dorado:#D9B65C; --papel:#FBFAF7;
+  --texto:#E8EEF0; --tenue:#A9C0C8; --boton:rgba(255,255,255,.08); --boton-hover:rgba(255,255,255,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(ellipse at 50% 35%,var(--fondo2) 0%,var(--fondo) 70%);
+  color:var(--texto);font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;
+}
+button,select,a.btn{font:inherit;color:inherit}
+.barra{display:flex;align-items:center;gap:10px;padding:10px 16px;flex:none}
+.arriba{justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}
+.titulo{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1 1 auto;overflow:hidden}
+.titulo strong{font-weight:700;font-size:15px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titulo span{font-size:12px;color:var(--dorado);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acciones{display:flex;gap:8px;align-items:center;flex:none}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;padding:0 12px;
+  border:1px solid rgba(255,255,255,.14);border-radius:8px;background:var(--boton);cursor:pointer;
+  font-size:13px;font-weight:600;text-decoration:none;transition:background .15s
+}
+.btn:hover{background:var(--boton-hover)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--dorado);outline-offset:2px}
+.btn svg{width:18px;height:18px;flex:none}
+select{
+  min-height:40px;padding:0 30px 0 12px;border:1px solid rgba(255,255,255,.14);border-radius:8px;
+  background:var(--boton) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23E8EEF0' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;
+  -webkit-appearance:none;appearance:none;font-size:13px;font-weight:600;cursor:pointer;max-width:200px
+}
+select option{color:#1E2326}
+.escenario{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px 56px}
+#libro{width:100%;height:100%;isolation:isolate}
+.pagina{background:var(--papel)}
+.pagina img{width:100%;height:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.flecha{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:72px;border:0;border-radius:10px;
+  background:rgba(255,255,255,.06);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s
+}
+.flecha:hover{background:rgba(255,255,255,.16)}
+.flecha svg{width:22px;height:22px}
+.flecha.izq{left:6px}.flecha.der{right:6px}
+.flecha[disabled]{opacity:.25;cursor:default}
+.abajo{justify-content:center;gap:14px;border-top:1px solid rgba(255,255,255,.08)}
+#indicador{font-size:13px;font-weight:600;min-width:150px;text-align:center;color:var(--tenue)}
+#indicador b{color:var(--texto)}
+input[type=range]{width:min(420px,45vw);accent-color:var(--dorado);height:28px;cursor:pointer}
+.aviso{
+  position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;background:rgba(14,52,66,.92);
+  border:1px solid rgba(217,182,92,.5);color:var(--texto);font-size:13px;padding:10px 16px;border-radius:999px;
+  max-width:calc(100% - 32px);text-align:center;pointer-events:none;transition:opacity .6s
+}
+.aviso.oculto{opacity:0}
+.cargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tenue);font-size:14px}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(8,28,36,.97);display:flex;flex-direction:column}
+.zoom[hidden]{display:none}
+.zarea{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none;cursor:grab}
+.zarea.arrastrando{cursor:grabbing}
+.zcont{position:absolute;left:0;top:0;display:flex;gap:0;transform-origin:0 0;will-change:transform}
+.zcont img{display:block;height:100%;width:auto;background:var(--papel);user-select:none;-webkit-user-drag:none}
+.zbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;
+  background:rgba(14,52,66,.92);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:6px}
+#znivel{min-width:56px;text-align:center;font-size:13px;font-weight:600}
+.zayuda{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--tenue);text-align:center;width:max-content;max-width:calc(100% - 24px)}
+@media (max-width:700px){
+  .titulo span{display:none}
+  .titulo strong{font-size:14px}
+  .barra.arriba{padding:8px 10px;gap:8px}
+  .acciones{gap:6px}
+  select{max-width:104px;padding-right:26px}
+  .btn .txt{display:none}
+  .btn{padding:0 10px}
+  .escenario{padding:8px 6px}
+  .flecha{display:none}
+  .abajo{gap:8px;padding:8px 10px}
+  input[type=range]{display:none}
+  #indicador{min-width:120px}
+}
+@media (prefers-reduced-motion:reduce){.aviso{transition:none}}
+</style>
+</head>
+<body>
+<header class="barra arriba">
+  <div class="titulo"><strong>Miradas en foco · N.° 11</strong><span>Edición especial 70 años · Instituto Católico Superior</span></div>
+  <div class="acciones">
+    <select id="indice" aria-label="Ir a una sección">
+      <option value="">Índice</option>
+      <option value="1">Tapa</option>
+      <option value="4">Nota de los editores</option>
+      <option value="5">Setenta años de historia</option>
+      <option value="9">Testimonios I</option>
+      <option value="22">Entrevista central</option>
+      <option value="24">Testimonios II</option>
+      <option value="33">Galería</option>
+      <option value="42">Fotos del acto 70 años</option>
+      <option value="45">Nuestra historia (poema)</option>
+      <option value="46">Setenta años después</option>
+      <option value="47">Nuestras carreras</option>
+    </select>
+    <button class="btn" id="lupa" type="button" title="Acercar (Z)" aria-label="Acercar la página">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg><span class="txt">Acercar</span>
+    </button>
+    <a class="btn" href="Miradas-en-foco-11.pdf" download title="Descargar la revista en PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="txt">PDF</span>
+    </a>
+    <button class="btn" id="completa" type="button" title="Pantalla completa" aria-label="Pantalla completa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="escenario" id="escenario">
+  <button class="flecha izq" id="anterior" type="button" aria-label="Página anterior">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div id="libro"></div>
+  <div class="cargando" id="cargando">Cargando la revista…</div>
+  <button class="flecha der" id="siguiente" type="button" aria-label="Página siguiente">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+  <div class="aviso" id="aviso">Arrastrá la esquina o tocá los costados para pasar las páginas · lupa para acercar</div>
+</main>
+
+<div id="zoom" class="zoom" hidden role="dialog" aria-label="Página ampliada">
+  <div class="zarea" id="zarea"><div class="zcont" id="zcont"></div></div>
+  <div class="zbar">
+    <button class="btn" id="zmenos" type="button" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+    <span id="znivel">100 %</span>
+    <button class="btn" id="zmas" type="button" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button class="btn" id="zcerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="txt">Cerrar</span></button>
+  </div>
+  <div class="zayuda" id="zayuda">Rueda para bajar y subir · botones + y − (o Ctrl + rueda) para acercar · Esc para cerrar</div>
+</div>
+
+<footer class="barra abajo">
+  <button class="btn" id="anterior2" type="button" aria-label="Página anterior">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <input type="range" id="deslizador" min="1" max="48" value="1" aria-label="Ir a la página">
+  <div id="indicador" aria-live="polite">Tapa</div>
+  <button class="btn" id="siguiente2" type="button" aria-label="Página siguiente">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</footer>
+
+<script src="lib/page-flip.browser.js"></script>
+<script>
+{
+  const TOTAL = 48;                 // cantidad de páginas
+  const ANCHO = 1100, ALTO = 1558;  // tamaño de las imágenes de página
+  const CERCA = 4;                  // páginas que se precargan a cada lado
+
+  const libro = document.getElementById('libro');
+  const archivo = n => 'paginas/' + String(n).padStart(2, '0') + '.jpg';
+
+  // Armar las páginas (las imágenes se cargan a medida que hacen falta)
+  for (let n = 1; n <= TOTAL; n++) {
+    const d = document.createElement('div');
+    d.className = 'pagina';
+    const img = document.createElement('img');
+    img.alt = 'Página ' + n;
+    img.dataset.src = archivo(n);
+    img.decoding = 'async';
+    d.appendChild(img);
+    libro.appendChild(d);
+  }
+  const imgs = [...libro.querySelectorAll('img')];
+  const cargar = i => { for (let k = Math.max(0, i - CERCA); k <= Math.min(TOTAL - 1, i + CERCA + 1); k++) { const im = imgs[k]; if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } } };
+
+  // Página inicial desde la dirección (#pagina-12)
+  const desdeHash = () => { const m = location.hash.match(/^#pagina-(\d+)$/); return m ? Math.min(TOTAL, Math.max(1, +m[1])) - 1 : 0; };
+  let inicio = desdeHash();
+  cargar(inicio);
+
+  const pf = new St.PageFlip(libro, {
+    width: ANCHO / 2, height: ALTO / 2, size: 'stretch',
+    minWidth: 240, maxWidth: ANCHO, minHeight: 340, maxHeight: ALTO,
+    showCover: true, usePortrait: true, mobileScrollSupport: false,
+    maxShadowOpacity: 0.45, flippingTime: 700, startPage: inicio, autoSize: true
+  });
+  pf.loadFromHTML(document.querySelectorAll('#libro .pagina'));
+  document.getElementById('cargando').remove();
+
+  const ind = document.getElementById('indicador');
+  const rango = document.getElementById('deslizador');
+  const bAnt = [document.getElementById('anterior'), document.getElementById('anterior2')];
+  const bSig = [document.getElementById('siguiente'), document.getElementById('siguiente2')];
+
+  const actualizar = () => {
+    const i = pf.getCurrentPageIndex();
+    cargar(i);
+    const n = i + 1, vertical = pf.getOrientation() === 'portrait';
+    let txt;
+    if (n === 1) txt = 'Tapa';
+    else if (n === TOTAL) txt = 'Contratapa';
+    else if (vertical) txt = '<b>' + n + '</b> de ' + TOTAL;
+    else { const a = n % 2 === 0 ? n : n - 1; txt = 'Páginas <b>' + a + '–' + Math.min(a + 1, TOTAL) + '</b> de ' + TOTAL; }
+    ind.innerHTML = txt;
+    rango.value = n;
+    bAnt.forEach(b => b.disabled = i === 0);
+    bSig.forEach(b => b.disabled = i >= TOTAL - 1);
+    try { history.replaceState(null, '', n === 1 ? location.pathname + location.search : '#pagina-' + n); } catch (e) {}
+  };
+  pf.on('flip', actualizar);
+  pf.on('changeOrientation', actualizar);
+  pf.on('init', actualizar);
+  actualizar();
+
+  const ir = n => { n = Math.min(TOTAL, Math.max(1, n)); cargar(n - 1); pf.flip(n - 1); };
+  bAnt.forEach(b => b.addEventListener('click', () => pf.flipPrev()));
+  bSig.forEach(b => b.addEventListener('click', () => pf.flipNext()));
+  rango.addEventListener('change', () => { cargar(+rango.value - 1); pf.turnToPage(+rango.value - 1); actualizar(); });
+  document.getElementById('indice').addEventListener('change', e => { if (e.target.value) ir(+e.target.value); e.target.value = ''; });
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); pf.flipNext(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pf.flipPrev(); }
+    if (e.key === 'Home') pf.turnToPage(0), actualizar();
+    if (e.key === 'End') pf.turnToPage(TOTAL - 1), actualizar();
+  });
+  window.addEventListener('hashchange', () => { const i = desdeHash(); if (i !== pf.getCurrentPageIndex()) { cargar(i); pf.turnToPage(i); actualizar(); } });
+
+  // Pantalla completa
+  const bFull = document.getElementById('completa');
+  bFull.addEventListener('click', () => {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
+    } catch (e) {}
+  });
+  if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) bFull.style.display = 'none';
+
+  // ---- Zoom ----
+  const zoom = document.getElementById('zoom'), zarea = document.getElementById('zarea'), zcont = document.getElementById('zcont');
+  const znivel = document.getElementById('znivel');
+  let esc = 1, base = 1, tx = 0, ty = 0, cw = 0, ch = 0;
+  const hd = n => 'paginas-hd/' + String(n).padStart(2, '0') + '.jpg';
+  const visibles = () => {
+    const n = pf.getCurrentPageIndex() + 1;
+    if (pf.getOrientation() === 'portrait' || n === 1 || n === TOTAL) return [n];
+    const a = n % 2 === 0 ? n : n - 1; return [a, a + 1].filter(x => x >= 1 && x <= TOTAL);
+  };
+  const aplicar = () => {
+    const W = zarea.clientWidth, H = zarea.clientHeight, sw = cw * esc, sh = ch * esc;
+    tx = sw <= W ? (W - sw) / 2 : Math.min(0, Math.max(W - sw, tx));
+    ty = sh <= H ? (H - sh) / 2 : Math.min(0, Math.max(H - sh, ty));
+    zcont.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + esc + ')';
+    znivel.textContent = Math.round(esc / base * 100) + ' %';
+  };
+  const medir = () => {
+    const W = zarea.clientWidth, H = zarea.clientHeight, k = zcont.children.length;
+    ch = H - 16; cw = ch * ANCHO / ALTO * k;             // tamaño a escala 1
+    zcont.style.height = ch + 'px'; zcont.style.width = cw + 'px';
+    base = Math.min(1, (W - 16) / cw); esc = base; tx = ty = 0; aplicar();
+  };
+  const zoomEn = (nuevo, cx, cy) => {
+    nuevo = Math.min(base * 6, Math.max(base, nuevo));
+    tx = cx - (cx - tx) * nuevo / esc; ty = cy - (cy - ty) * nuevo / esc; esc = nuevo; aplicar();
+  };
+  const abrirZoom = () => {
+    zcont.innerHTML = '';
+    visibles().forEach(n => { const im = document.createElement('img'); im.alt = 'Página ' + n; im.src = archivo(n);
+      const g = new Image(); g.onload = () => { im.src = g.src; }; g.src = hd(n); zcont.appendChild(im); });
+    zoom.hidden = false; medir();
+    const ancho = (zarea.clientWidth - 16) / cw;            // escala para ocupar todo el ancho
+    if (ancho > esc) { esc = Math.min(ancho, base * 6); tx = 0; ty = 0; aplicar(); }
+  };
+  if (matchMedia('(pointer: coarse)').matches) document.getElementById('zayuda').textContent = 'Pellizcá para acercar · arrastrá para moverte · doble toque para ampliar';
+  const cerrarZoom = () => { zoom.hidden = true; zcont.innerHTML = ''; };
+  document.getElementById('lupa').addEventListener('click', abrirZoom);
+  document.getElementById('zcerrar').addEventListener('click', cerrarZoom);
+  const centro = () => [zarea.clientWidth / 2, zarea.clientHeight / 2];
+  document.getElementById('zmas').addEventListener('click', () => zoomEn(esc * 1.5, ...centro()));
+  document.getElementById('zmenos').addEventListener('click', () => zoomEn(esc / 1.5, ...centro()));
+  zarea.addEventListener('wheel', e => { e.preventDefault(); const r = zarea.getBoundingClientRect();
+    if (e.ctrlKey || e.metaKey) zoomEn(esc * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+    else { tx -= e.deltaX; ty -= e.deltaY; aplicar(); } }, { passive: false });
+  zarea.addEventListener('dblclick', e => { const r = zarea.getBoundingClientRect();
+    zoomEn(esc > base * 1.1 ? base : base * 2.5, e.clientX - r.left, e.clientY - r.top); });
+  const punteros = new Map(); let distIni = 0, escIni = 1, ultimoToque = 0;
+  zarea.addEventListener('pointerdown', e => { zarea.setPointerCapture(e.pointerId); punteros.set(e.pointerId, [e.clientX, e.clientY]);
+    zarea.classList.add('arrastrando');
+    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; distIni = Math.hypot(a[0] - b[0], a[1] - b[1]); escIni = esc; }
+    if (e.pointerType === 'touch' && punteros.size === 1) { const t = Date.now(); if (t - ultimoToque < 300) { const r = zarea.getBoundingClientRect();
+      zoomEn(esc > base * 1.1 ? base : base * 2.5, e.clientX - r.left, e.clientY - r.top); } ultimoToque = t; } });
+  zarea.addEventListener('pointermove', e => { if (!punteros.has(e.pointerId)) return;
+    const prev = punteros.get(e.pointerId); punteros.set(e.pointerId, [e.clientX, e.clientY]);
+    if (punteros.size === 2) { const [a, b] = [...punteros.values()]; const r = zarea.getBoundingClientRect();
+      zoomEn(escIni * Math.hypot(a[0] - b[0], a[1] - b[1]) / distIni, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); }
+    else { tx += e.clientX - prev[0]; ty += e.clientY - prev[1]; aplicar(); } });
+  const soltar = e => { punteros.delete(e.pointerId); if (!punteros.size) zarea.classList.remove('arrastrando'); };
+  zarea.addEventListener('pointerup', soltar); zarea.addEventListener('pointercancel', soltar);
+  window.addEventListener('resize', () => { if (!zoom.hidden) medir(); });
+  document.addEventListener('keydown', e => {
+    if (!zoom.hidden) { if (e.key === 'Escape') cerrarZoom(); if (e.key === '+' || e.key === '=') zoomEn(esc * 1.5, ...centro()); if (e.key === '-') zoomEn(esc / 1.5, ...centro()); e.stopImmediatePropagation(); return; }
+    if ((e.key === 'z' || e.key === 'Z') && e.target.tagName !== 'INPUT') abrirZoom();
+  }, true);
+
+  // Aviso inicial, se oculta solo
+  const aviso = document.getElementById('aviso');
+  const ocultar = () => aviso.classList.add('oculto');
+  setTimeout(ocultar, 5000);
+  pf.on('flip', ocultar);
+}
+</script>
+</body>
+</html>
